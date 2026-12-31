@@ -107,6 +107,9 @@
     <div class="field">
       <label for="font">2. 選擇字體（開源／免費商用）</label>
       <select id="font">
+        <optgroup label="自創風格">
+          <option value="yuchi">育慈香香體（療癒胖胖圓體）</option>
+        </optgroup>
         <optgroup label="圓體">
           <option value="huninn" selected>jf open 粉圓體</option>
           <option value="goround">昭源圓體 Chiron GoRound TC</option>
@@ -141,7 +144,7 @@
           <option value="bpmfzihi">注音字嗨楷體 Bpmf Zihi Kai Std</option>
         </optgroup>
       </select>
-      <p class="hint">以上皆為 Google Fonts 上的開源字型（SIL OFL 1.1），可免費商用於海報、商品圖、影片與網站；不能單獨販售字型檔本身。日系字體若缺中文字，會自動以粉圓體補上。</p>
+      <p class="hint">以上皆為 Google Fonts 上的開源字型（SIL OFL 1.1），可免費商用於海報、商品圖、影片與網站；不能單獨販售字型檔本身。日系字體若缺中文字，會自動以粉圓體補上。「育慈香香體」是依療癒胖胖圓體規格，用開源圓體加膨脹字效模擬的風格預設，不是獨立字型檔。</p>
     </div>
     <div class="field">
       <label for="deco">裝飾符號</label>
@@ -216,6 +219,8 @@
   "use strict";
   // 皆為 Google Fonts 開源字型（SIL OFL 1.1，可免費商用）；選到才載入，避免一次載入全部拖慢頁面
   var FONTS = {
+    // 育慈香香體：依風格規格（中粗至特粗、圓角、字面略寬、療癒胖胖圓體）以開源昭源圓體特粗＋膨脹描邊模擬，非獨立字型檔
+    yuchi:       {name:"Chiron GoRound TC", weight:900, css:"Chiron+GoRound+TC:wght@400..900"},
     huninn:      {name:"Huninn", weight:400},
     goround:     {name:"Chiron GoRound TC", weight:700, css:"Chiron+GoRound+TC:wght@400..900"},
     zenmaru:     {name:"Zen Maru Gothic", weight:900, css:"Zen+Maru+Gothic:wght@700;900"},
@@ -399,6 +404,14 @@
     el.addEventListener("change", render);
   });
   fontEl.addEventListener("change", function(){
+    if(fontEl.value==="yuchi"){
+      // 育慈香香體預設：粗圓膨脹＋較粗描邊＋字距緊密，呈現胖胖圓體感
+      state.style="puffy";
+      $("styles").querySelectorAll(".chip").forEach(function(x){
+        x.setAttribute("aria-pressed", x.dataset.style==="puffy" ? "true" : "false");
+      });
+      strokeEl.value=22; spacingEl.value=0;
+    }
     render();
     ensureFonts().then(render);
   });
