@@ -94,9 +94,15 @@
   </header>
 
   <section class="card">
+    <label>即時預覽</label>
+    <div class="preview-box"><canvas id="canvas" width="800" height="300"></canvas></div>
+    <p class="hint">棋盤格代表透明背景，下載的 PNG 不會包含棋盤格。下載為高解析度圖片，文字越長圖片越寬。</p>
+  </section>
+
+  <section class="card">
     <div class="field">
       <label for="text">1. 輸入文字（可換行）</label>
-      <textarea id="text" rows="2" maxlength="120" placeholder="例如：芋香涼圓體">芋香涼圓體</textarea>
+      <textarea id="text" rows="2" maxlength="120" placeholder="例如：愛的寶寶字體">愛的寶寶字體</textarea>
     </div>
     <div class="field">
       <label for="font">2. 選擇字體（開源／免費商用）</label>
@@ -187,12 +193,6 @@
         <button type="button" class="chip" data-bg="cream" aria-pressed="false">奶油底</button>
       </div>
     </div>
-  </section>
-
-  <section class="card">
-    <label>即時預覽</label>
-    <div class="preview-box"><canvas id="canvas" width="800" height="300"></canvas></div>
-    <p class="hint">棋盤格代表透明背景，下載的 PNG 不會包含棋盤格。下載為高解析度圖片，文字越長圖片越寬。</p>
   </section>
 
   <section class="card">
