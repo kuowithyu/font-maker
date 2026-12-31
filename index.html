@@ -7,7 +7,7 @@
 <meta name="description" content="輸入文字，套用粗圓膨脹字效，下載透明背景 PNG 美編字。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Zen+Maru+Gothic:wght@700;900&family=Noto+Sans+TC:wght@700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#fff7ed; --card:#ffffff; --ink:#3f2d20; --muted:#8a7364;
@@ -98,28 +98,56 @@
       <label for="text">1. 輸入文字（可換行）</label>
       <textarea id="text" rows="2" maxlength="120" placeholder="例如：芋香涼圓體">芋香涼圓體</textarea>
     </div>
-    <div class="grid">
-      <div class="field">
-        <label for="font">2. 選字型</label>
-        <select id="font">
-          <option value="huninn" selected>jf open 粉圓體（圓潤）</option>
-          <option value="zenmaru">Zen Maru Gothic 粗圓體</option>
-          <option value="notosans">Noto Sans TC 粗黑體</option>
-          <option value="notoserif">Noto Serif TC 粗明體</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="deco">裝飾符號</label>
-        <select id="deco">
-          <option value="bracket" selected>〔 文字 〕</option>
-          <option value="none">不加裝飾</option>
-          <option value="double">【 文字 】</option>
-          <option value="book">《 文字 》</option>
-          <option value="star">✦ 文字 ✦</option>
-          <option value="heart">♡ 文字 ♡</option>
-          <option value="flower">✿ 文字 ✿</option>
-        </select>
-      </div>
+    <div class="field">
+      <label for="font">2. 選擇字體（開源／免費商用）</label>
+      <select id="font">
+        <optgroup label="圓體">
+          <option value="huninn" selected>jf open 粉圓體</option>
+          <option value="goround">昭源圓體 Chiron GoRound TC</option>
+          <option value="zenmaru">Zen Maru Gothic 粗圓體（日系）</option>
+          <option value="kosugi">Kosugi Maru 小杉圓體（日系）</option>
+          <option value="mplusrounded">M PLUS Rounded 1c 粗圓（日系）</option>
+        </optgroup>
+        <optgroup label="黑體">
+          <option value="notosans">思源黑體 Noto Sans TC（粗）</option>
+          <option value="chironhei">昭源黑體 Chiron Hei HK</option>
+          <option value="chocolate">朱古力黑體 Chocolate Classical Sans</option>
+          <option value="notosanshk">Noto Sans HK（粗）</option>
+        </optgroup>
+        <optgroup label="明體／宋體">
+          <option value="notoserif">思源宋體 Noto Serif TC（粗）</option>
+          <option value="cactus">仙人掌古典宋體 Cactus Classical Serif</option>
+          <option value="chironsung">昭源宋體 Chiron Sung HK</option>
+          <option value="notoserifhk">Noto Serif HK（粗）</option>
+        </optgroup>
+        <optgroup label="楷體／手寫／標題">
+          <option value="wenkai">霞鶩文楷 TC（粗）</option>
+          <option value="iansui">芫荽 Iansui（手寫楷體）</option>
+          <option value="marker">霞鶩漫畫體 LXGW Marker Gothic</option>
+          <option value="lubrifont">滑油字 WDXL Lubrifont TC</option>
+          <option value="uoqmun">UoqMunThenKhung 標題體</option>
+          <option value="yusei">Yusei Magic 手寫標題（日系）</option>
+          <option value="kaisei">Kaisei Decol 裝飾明體（日系）</option>
+        </optgroup>
+        <optgroup label="注音字體">
+          <option value="bpmfhuninn">注音粉圓 Bpmf Huninn</option>
+          <option value="bpmfiansui">注音芫荽 Bpmf Iansui</option>
+          <option value="bpmfzihi">注音字嗨楷體 Bpmf Zihi Kai Std</option>
+        </optgroup>
+      </select>
+      <p class="hint">以上皆為 Google Fonts 上的開源字型（SIL OFL 1.1），可免費商用於海報、商品圖、影片與網站；不能單獨販售字型檔本身。日系字體若缺中文字，會自動以粉圓體補上。</p>
+    </div>
+    <div class="field">
+      <label for="deco">裝飾符號</label>
+      <select id="deco">
+        <option value="bracket" selected>〔 文字 〕</option>
+        <option value="none">不加裝飾</option>
+        <option value="double">【 文字 】</option>
+        <option value="book">《 文字 》</option>
+        <option value="star">✦ 文字 ✦</option>
+        <option value="heart">♡ 文字 ♡</option>
+        <option value="flower">✿ 文字 ✿</option>
+      </select>
     </div>
     <div class="field">
       <label>3. 選字效</label>
@@ -176,19 +204,57 @@
     <p class="hint">「複製文字」只會複製文字和裝飾符號，不會保留字型效果；要保留字效請下載或分享圖片。iPhone 若下載後找不到圖片，可改用「分享圖片」存到照片或傳到 LINE。</p>
   </section>
 
-  <footer>字型：jf open 粉圓體、Zen Maru Gothic、Noto Sans TC、Noto Serif TC（Google Fonts 開源字型）</footer>
+  <footer>字體來源：Google Fonts 開源字型（SIL OFL 1.1，可免費商用，不能單獨販售字型檔）</footer>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
   "use strict";
+  // 皆為 Google Fonts 開源字型（SIL OFL 1.1，可免費商用）；選到才載入，避免一次載入全部拖慢頁面
   var FONTS = {
-    huninn:   {family:'"Huninn","Noto Sans TC",sans-serif', weight:400},
-    zenmaru:  {family:'"Zen Maru Gothic","Huninn","Noto Sans TC",sans-serif', weight:900},
-    notosans: {family:'"Noto Sans TC",sans-serif', weight:900},
-    notoserif:{family:'"Noto Serif TC",serif', weight:900}
+    huninn:      {name:"Huninn", weight:400},
+    goround:     {name:"Chiron GoRound TC", weight:700, css:"Chiron+GoRound+TC:wght@400..900"},
+    zenmaru:     {name:"Zen Maru Gothic", weight:900, css:"Zen+Maru+Gothic:wght@700;900"},
+    kosugi:      {name:"Kosugi Maru", weight:400, css:"Kosugi+Maru"},
+    mplusrounded:{name:"M PLUS Rounded 1c", weight:800, css:"M+PLUS+Rounded+1c:wght@700;800"},
+    notosans:    {name:"Noto Sans TC", weight:900},
+    chironhei:   {name:"Chiron Hei HK", weight:800, css:"Chiron+Hei+HK:wght@400..900"},
+    chocolate:   {name:"Chocolate Classical Sans", weight:400, css:"Chocolate+Classical+Sans"},
+    notosanshk:  {name:"Noto Sans HK", weight:900, css:"Noto+Sans+HK:wght@700;900"},
+    notoserif:   {name:"Noto Serif TC", weight:900, css:"Noto+Serif+TC:wght@700;900"},
+    cactus:      {name:"Cactus Classical Serif", weight:400, css:"Cactus+Classical+Serif"},
+    chironsung:  {name:"Chiron Sung HK", weight:800, css:"Chiron+Sung+HK:wght@400..900"},
+    notoserifhk: {name:"Noto Serif HK", weight:900, css:"Noto+Serif+HK:wght@700;900"},
+    wenkai:      {name:"LXGW WenKai TC", weight:700, css:"LXGW+WenKai+TC:wght@400;700"},
+    iansui:      {name:"Iansui", weight:400, css:"Iansui"},
+    marker:      {name:"LXGW Marker Gothic", weight:400, css:"LXGW+Marker+Gothic"},
+    lubrifont:   {name:"WDXL Lubrifont TC", weight:400, css:"WDXL+Lubrifont+TC"},
+    uoqmun:      {name:"UoqMunThenKhung", weight:400, css:"UoqMunThenKhung"},
+    yusei:       {name:"Yusei Magic", weight:400, css:"Yusei+Magic"},
+    kaisei:      {name:"Kaisei Decol", weight:700, css:"Kaisei+Decol:wght@500;700"},
+    bpmfhuninn:  {name:"Bpmf Huninn", weight:400, css:"Bpmf+Huninn"},
+    bpmfiansui:  {name:"Bpmf Iansui", weight:400, css:"Bpmf+Iansui"},
+    bpmfzihi:    {name:"Bpmf Zihi Kai Std", weight:400, css:"Bpmf+Zihi+Kai+Std"}
   };
+  Object.keys(FONTS).forEach(function(k){
+    var f=FONTS[k];
+    f.family='"'+f.name+'","Huninn","Noto Sans TC",sans-serif';
+  });
+  var loadedCss={};
+  function loadFontCss(key){
+    var f=FONTS[key]||FONTS.huninn;
+    if(!f.css || loadedCss[key]) return Promise.resolve();
+    loadedCss[key]=true;
+    return new Promise(function(resolve){
+      var link=document.createElement("link");
+      link.rel="stylesheet";
+      link.href="https://fonts.googleapis.com/css2?family="+f.css+"&display=swap";
+      link.onload=function(){ resolve(); };
+      link.onerror=function(){ resolve(); };
+      document.head.appendChild(link);
+    });
+  }
   var DECOS = {
     none:["",""], bracket:["〔","〕"], double:["【","】"],
     book:["《","》"], star:["✦ "," ✦"], heart:["♡ "," ♡"], flower:["✿ "," ✿"]
@@ -324,9 +390,13 @@
     paint(canvas, 1);
   }
 
-  [textEl,fontEl,decoEl,strokeEl,spacingEl].forEach(function(el){
+  [textEl,decoEl,strokeEl,spacingEl].forEach(function(el){
     el.addEventListener("input", render);
     el.addEventListener("change", render);
+  });
+  fontEl.addEventListener("change", function(){
+    render();
+    ensureFonts().then(render);
   });
 
   var toastTimer=null;
@@ -338,10 +408,13 @@
 
   function ensureFonts(){
     var f=FONTS[fontEl.value]||FONTS.huninn;
-    var jobs=decoratedLines().map(function(l){
-      return document.fonts.load(f.weight+" "+BASE+"px "+f.family.split(",")[0], l||"美編字");
-    });
-    return Promise.all(jobs).catch(function(){});
+    return loadFontCss(fontEl.value).then(function(){
+      var jobs=decoratedLines().map(function(l){
+        return document.fonts.load(f.weight+" "+BASE+"px "+f.family.split(",")[0], l||"美編字");
+      });
+      jobs.push(document.fonts.load('400 '+BASE+'px "Huninn"', decoratedLines().join("")||"美編字"));
+      return Promise.all(jobs);
+    }).catch(function(){});
   }
 
   function makePng(){
