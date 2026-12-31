@@ -196,7 +196,9 @@
   </section>
 
   <section class="card">
-    <div class="actions">
+    <label>即時預覽</label>
+    <div class="preview-box"><canvas id="canvas2" width="800" height="300"></canvas></div>
+    <div class="actions" style="margin-top:14px">
       <button type="button" class="btn btn-primary" id="download">下載圖片（PNG）</button>
       <button type="button" class="btn btn-ghost" id="share" hidden>分享圖片</button>
       <button type="button" class="btn btn-ghost" id="copyImage">複製圖片（含字效）</button>
@@ -389,6 +391,7 @@
     $("strokeOut").textContent=strokeEl.value;
     $("spacingOut").textContent=spacingEl.value;
     paint(canvas, 1);
+    paint($("canvas2"), 1);
   }
 
   [textEl,decoEl,strokeEl,spacingEl].forEach(function(el){
