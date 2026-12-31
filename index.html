@@ -199,9 +199,10 @@
     <div class="actions">
       <button type="button" class="btn btn-primary" id="download">下載圖片（PNG）</button>
       <button type="button" class="btn btn-ghost" id="share" hidden>分享圖片</button>
-      <button type="button" class="btn btn-ghost" id="copy">複製文字</button>
+      <button type="button" class="btn btn-ghost" id="copyImage">複製圖片（含字效）</button>
+      <button type="button" class="btn btn-ghost" id="copy">複製純文字（無字效）</button>
     </div>
-    <p class="hint">「複製文字」只會複製文字和裝飾符號，不會保留字型效果；要保留字效請下載或分享圖片。iPhone 若下載後找不到圖片，可改用「分享圖片」存到照片或傳到 LINE。</p>
+    <p class="hint">Instagram、LINE 等 App 貼上純文字時只會顯示一般字體，字效無法跟著文字一起貼上。要保留美編效果，請用「分享圖片」或「下載圖片」把圖片存到照片，再到 Instagram 發文／限時動態選這張圖片；「複製圖片」可在支援貼上圖片的 App 直接貼上。「複製純文字」只複製文字和裝飾符號，沒有字效。</p>
   </section>
 
   <footer>字體來源：Google Fonts 開源字型（SIL OFL 1.1，可免費商用，不能單獨販售字型檔）</footer>
@@ -454,6 +455,17 @@
     }).catch(function(err){
       if(err && err.name!=="AbortError") toast("分享失敗，可改用下載圖片");
     });
+  });
+
+  $("copyImage").addEventListener("click", function(){
+    if(!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)){
+      toast("此瀏覽器不支援複製圖片，請用分享或下載圖片"); return;
+    }
+    makePng().then(function(blob){
+      if(!blob){ toast("圖片產生失敗，請再試一次"); return; }
+      return navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+    }).then(function(){ toast("已複製圖片（含字效）"); })
+    .catch(function(){ toast("複製圖片失敗，請用分享或下載圖片"); });
   });
 
   $("copy").addEventListener("click", function(){
