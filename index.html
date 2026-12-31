@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>字體美編產生器</title>
+<meta name="description" content="輸入文字，套用粗圓膨脹字效，下載透明背景 PNG 美編字。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Zen+Maru+Gothic:wght@700;900&family=Noto+Sans+TC:wght@700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff7ed; --card:#ffffff; --ink:#3f2d20; --muted:#8a7364;
+    --accent:#f97316; --accent-dark:#ea580c; --line:#f3e2d3;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Huninn","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    padding:20px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:760px; margin:0 auto;}
+  header{text-align:center; margin:6px 0 18px;}
+  h1{margin:0; font-size:clamp(28px,7vw,40px); letter-spacing:.04em;}
+  header p{margin:8px 0 0; color:var(--muted); font-size:15px; line-height:1.6;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px; margin-bottom:16px; box-shadow:0 6px 24px rgba(154,84,32,.08);
+  }
+  label{display:block; font-weight:700; margin:0 0 8px; font-size:15px;}
+  textarea, select{
+    width:100%; font:inherit; font-size:17px; color:var(--ink);
+    border:2px solid var(--line); border-radius:12px; padding:12px 14px; background:#fffdfb;
+    outline:none;
+  }
+  textarea{min-height:84px; resize:vertical; line-height:1.5;}
+  textarea:focus, select:focus{border-color:var(--accent);}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media (max-width:560px){ .grid{grid-template-columns:1fr;} }
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{
+    font:inherit; font-size:15px; padding:9px 14px; border-radius:999px; cursor:pointer;
+    border:2px solid var(--line); background:#fffdfb; color:var(--ink);
+  }
+  .chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700;}
+  .swatches{display:flex; flex-wrap:wrap; gap:10px; align-items:center;}
+  .swatch{
+    width:38px; height:38px; border-radius:50%; cursor:pointer; padding:0;
+    border:3px solid #fff; box-shadow:0 0 0 2px var(--line);
+  }
+  .swatch[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent);}
+  input[type="color"]{
+    width:44px; height:38px; border:2px solid var(--line); border-radius:10px;
+    background:#fff; padding:2px; cursor:pointer;
+  }
+  input[type="range"]{width:100%; accent-color:var(--accent); height:32px;}
+  .range-row{display:flex; align-items:center; gap:12px;}
+  .range-row output{min-width:3.2em; text-align:right; color:var(--muted); font-variant-numeric:tabular-nums;}
+  .preview-box{
+    border-radius:14px; padding:18px 10px; text-align:center; overflow:hidden;
+    background:
+      conic-gradient(#eee3d8 25%, #fffaf4 0 50%, #eee3d8 0 75%, #fffaf4 0) 0 0/24px 24px;
+  }
+  canvas{max-width:100%; height:auto; display:block; margin:0 auto;}
+  .hint{color:var(--muted); font-size:13px; line-height:1.6; margin:10px 2px 0;}
+  .actions{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:560px){ .actions{grid-template-columns:1fr;} }
+  .btn{
+    font:inherit; font-size:17px; font-weight:700; padding:15px 16px; border-radius:14px;
+    cursor:pointer; border:2px solid var(--accent);
+  }
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-primary:active{background:var(--accent-dark);}
+  .btn-ghost{background:#fff; color:var(--accent-dark);}
+  .btn[hidden]{display:none;}
+  #toast{
+    position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom));
+    transform:translate(-50%,16px); background:#3f2d20; color:#fff;
+    padding:11px 18px; border-radius:999px; font-size:15px; opacity:0; pointer-events:none;
+    transition:opacity .25s, transform .25s; max-width:90vw; text-align:center; z-index:10;
+  }
+  #toast.show{opacity:1; transform:translate(-50%,0);}
+  footer{text-align:center; color:var(--muted); font-size:13px; line-height:1.7; margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>〔字體美編產生器〕</h1>
+    <p>輸入文字，套用粗圓膨脹字效<br>下載透明背景 PNG，貼到限動、照片或貼圖上</p>
+  </header>
+
+  <section class="card">
+    <div class="field">
+      <label for="text">1. 輸入文字（可換行）</label>
+      <textarea id="text" rows="2" maxlength="120" placeholder="例如：芋香涼圓體">芋香涼圓體</textarea>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label for="font">2. 選字型</label>
+        <select id="font">
+          <option value="huninn" selected>jf open 粉圓體（圓潤）</option>
+          <option value="zenmaru">Zen Maru Gothic 粗圓體</option>
+          <option value="notosans">Noto Sans TC 粗黑體</option>
+          <option value="notoserif">Noto Serif TC 粗明體</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="deco">裝飾符號</label>
+        <select id="deco">
+          <option value="bracket" selected>〔 文字 〕</option>
+          <option value="none">不加裝飾</option>
+          <option value="double">【 文字 】</option>
+          <option value="book">《 文字 》</option>
+          <option value="star">✦ 文字 ✦</option>
+          <option value="heart">♡ 文字 ♡</option>
+          <option value="flower">✿ 文字 ✿</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>3. 選字效</label>
+      <div class="chips" id="styles" role="group" aria-label="字效">
+        <button type="button" class="chip" data-style="puffy" aria-pressed="true">粗圓膨脹特調</button>
+        <button type="button" class="chip" data-style="sticker" aria-pressed="false">白邊貼紙</button>
+        <button type="button" class="chip" data-style="shadow" aria-pressed="false">立體陰影</button>
+        <button type="button" class="chip" data-style="gradient" aria-pressed="false">漸層字</button>
+        <button type="button" class="chip" data-style="plain" aria-pressed="false">素字</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>文字顏色</label>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="grid">
+      <div class="field">
+        <label for="stroke">膨脹／描邊粗細</label>
+        <div class="range-row">
+          <input type="range" id="stroke" min="0" max="40" step="1" value="16">
+          <output id="strokeOut">16</output>
+        </div>
+      </div>
+      <div class="field">
+        <label for="spacing">字距</label>
+        <div class="range-row">
+          <input type="range" id="spacing" min="-10" max="60" step="1" value="4">
+          <output id="spacingOut">4</output>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>背景</label>
+      <div class="chips" id="bgs" role="group" aria-label="背景">
+        <button type="button" class="chip" data-bg="transparent" aria-pressed="true">透明背景</button>
+        <button type="button" class="chip" data-bg="white" aria-pressed="false">白底</button>
+        <button type="button" class="chip" data-bg="cream" aria-pressed="false">奶油底</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <label>即時預覽</label>
+    <div class="preview-box"><canvas id="canvas" width="800" height="300"></canvas></div>
+    <p class="hint">棋盤格代表透明背景，下載的 PNG 不會包含棋盤格。下載為高解析度圖片，文字越長圖片越寬。</p>
+  </section>
+
+  <section class="card">
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="download">下載圖片（PNG）</button>
+      <button type="button" class="btn btn-ghost" id="share" hidden>分享圖片</button>
+      <button type="button" class="btn btn-ghost" id="copy">複製文字</button>
+    </div>
+    <p class="hint">「複製文字」只會複製文字和裝飾符號，不會保留字型效果；要保留字效請下載或分享圖片。iPhone 若下載後找不到圖片，可改用「分享圖片」存到照片或傳到 LINE。</p>
+  </section>
+
+  <footer>字型：jf open 粉圓體、Zen Maru Gothic、Noto Sans TC、Noto Serif TC（Google Fonts 開源字型）</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var FONTS = {
+    huninn:   {family:'"Huninn","Noto Sans TC",sans-serif', weight:400},
+    zenmaru:  {family:'"Zen Maru Gothic","Huninn","Noto Sans TC",sans-serif', weight:900},
+    notosans: {family:'"Noto Sans TC",sans-serif', weight:900},
+    notoserif:{family:'"Noto Serif TC",serif', weight:900}
+  };
+  var DECOS = {
+    none:["",""], bracket:["〔","〕"], double:["【","】"],
+    book:["《","》"], star:["✦ "," ✦"], heart:["♡ "," ♡"], flower:["✿ "," ✿"]
+  };
+  var COLORS = ["#3f2d20","#f97316","#e11d48","#db2777","#7c3aed","#2563eb","#0891b2","#16a34a","#ca8a04","#ffffff"];
+  var BASE = 200;              // 設計字級（px），下載時再放大
+  var state = { style:"puffy", bg:"transparent", color:"#3f2d20" };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var textEl=$("text"), fontEl=$("font"), decoEl=$("deco"),
+      strokeEl=$("stroke"), spacingEl=$("spacing"), canvas=$("canvas");
+
+  // 色票
+  var sw = $("swatches");
+  COLORS.forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button"; b.className="swatch"; b.style.background=c;
+    b.setAttribute("aria-label","顏色 "+c);
+    b.setAttribute("aria-pressed", c===state.color ? "true":"false");
+    b.addEventListener("click", function(){
+      state.color=c;
+      sw.querySelectorAll(".swatch").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      render();
+    });
+    sw.appendChild(b);
+  });
+  var picker=document.createElement("input");
+  picker.type="color"; picker.value=state.color; picker.setAttribute("aria-label","自訂顏色");
+  picker.addEventListener("input", function(){
+    state.color=picker.value;
+    sw.querySelectorAll(".swatch").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+    render();
+  });
+  sw.appendChild(picker);
+
+  function chipGroup(id, key){
+    $(id).addEventListener("click", function(e){
+      var btn=e.target.closest(".chip"); if(!btn) return;
+      $(id).querySelectorAll(".chip").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      btn.setAttribute("aria-pressed","true");
+      state[key]=btn.dataset[key==="style"?"style":"bg"];
+      render();
+    });
+  }
+  chipGroup("styles","style");
+  chipGroup("bgs","bg");
+
+  function decoratedLines(){
+    var d=DECOS[decoEl.value]||DECOS.none;
+    var lines=textEl.value.replace(/\r/g,"").split("\n");
+    if(lines.every(function(l){ return l.trim()===""; })) lines=["美編字"];
+    return lines.map(function(l){ return l.trim()==="" ? "" : d[0]+l+d[1]; });
+  }
+
+  function fontString(scale){
+    var f=FONTS[fontEl.value]||FONTS.huninn;
+    return f.weight+" "+(BASE*scale)+"px "+f.family;
+  }
+
+  function draw(ctx, scale){
+    var lines=decoratedLines();
+    var strokeW=Number(strokeEl.value)*scale;
+    var spacing=Number(spacingEl.value)*scale;
+    var lineH=BASE*1.28*scale;
+    ctx.font=fontString(scale);
+    try{ ctx.letterSpacing=spacing+"px"; }catch(e){}
+    var maxW=0;
+    lines.forEach(function(l){ maxW=Math.max(maxW, ctx.measureText(l||" ").width); });
+    var padX=(strokeW+BASE*0.22*scale);
+    var padY=(strokeW+BASE*0.20*scale);
+    var w=Math.ceil(maxW+padX*2);
+    var h=Math.ceil(lineH*lines.length+padY*2-BASE*0.28*scale);
+    return {lines:lines, strokeW:strokeW, lineH:lineH, w:w, h:h, padY:padY};
+  }
+
+  function paint(cv, scale){
+    var ctx=cv.getContext("2d");
+    var m=draw(ctx, scale);
+    cv.width=m.w; cv.height=m.h;
+    ctx= cv.getContext("2d");
+    ctx.font=fontString(scale);
+    try{ ctx.letterSpacing=(Number(spacingEl.value)*scale)+"px"; }catch(e){}
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.lineJoin="round"; ctx.lineCap="round"; ctx.miterLimit=2;
+
+    if(state.bg!=="transparent"){
+      ctx.fillStyle = state.bg==="white" ? "#ffffff" : "#fff7ed";
+      ctx.fillRect(0,0,m.w,m.h);
+    }
+
+    m.lines.forEach(function(line,i){
+      if(!line) return;
+      var x=m.w/2;
+      var y=m.padY + m.lineH*i + (BASE*scale)/2 - BASE*0.06*scale;
+      ctx.save();
+      if(state.style==="shadow"){
+        ctx.shadowColor="rgba(63,45,32,.35)";
+        ctx.shadowOffsetX=BASE*0.045*scale;
+        ctx.shadowOffsetY=BASE*0.055*scale;
+        ctx.shadowBlur=0;
+      }
+      if(state.style==="puffy" && m.strokeW>0){
+        ctx.strokeStyle=state.color; ctx.lineWidth=m.strokeW;
+        ctx.strokeText(line,x,y);
+      }else if(state.style==="sticker"){
+        ctx.strokeStyle="#ffffff";
+        ctx.lineWidth=Math.max(m.strokeW, BASE*0.10*scale);
+        ctx.strokeText(line,x,y);
+        ctx.strokeStyle="rgba(63,45,32,.16)";
+        ctx.lineWidth=Math.max(2*scale, BASE*0.012*scale);
+        ctx.strokeText(line,x,y);
+      }else if(state.style==="gradient" && m.strokeW>0){
+        ctx.strokeStyle="#ffffff"; ctx.lineWidth=m.strokeW*0.8;
+        ctx.strokeText(line,x,y);
+      }
+      if(state.style==="gradient"){
+        var g=ctx.createLinearGradient(0,y-BASE*scale/2,0,y+BASE*scale/2);
+        g.addColorStop(0,"#fbbf24"); g.addColorStop(.55,"#f97316"); g.addColorStop(1,"#e11d48");
+        ctx.fillStyle=g;
+      }else{
+        ctx.fillStyle=state.color;
+      }
+      ctx.fillText(line,x,y);
+      ctx.restore();
+    });
+    return cv;
+  }
+
+  function render(){
+    $("strokeOut").textContent=strokeEl.value;
+    $("spacingOut").textContent=spacingEl.value;
+    paint(canvas, 1);
+  }
+
+  [textEl,fontEl,decoEl,strokeEl,spacingEl].forEach(function(el){
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+
+  var toastTimer=null;
+  function toast(msg){
+    var t=$("toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ t.classList.remove("show"); },2600);
+  }
+
+  function ensureFonts(){
+    var f=FONTS[fontEl.value]||FONTS.huninn;
+    var jobs=decoratedLines().map(function(l){
+      return document.fonts.load(f.weight+" "+BASE+"px "+f.family.split(",")[0], l||"美編字");
+    });
+    return Promise.all(jobs).catch(function(){});
+  }
+
+  function makePng(){
+    return ensureFonts().then(function(){
+      var off=document.createElement("canvas");
+      paint(off, 3);   // 下載放大 3 倍，約 600px 字級
+      return new Promise(function(resolve){ off.toBlob(resolve,"image/png"); });
+    });
+  }
+
+  function fileName(){
+    var first=(textEl.value.trim().split("\n")[0]||"美編字").slice(0,20).replace(/[\\/:*?"<>|]/g,"");
+    return (first||"美編字")+".png";
+  }
+
+  $("download").addEventListener("click", function(){
+    makePng().then(function(blob){
+      if(!blob){ toast("圖片產生失敗，請再試一次"); return; }
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement("a");
+      a.href=url; a.download=fileName();
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+      toast("已下載 PNG 圖片");
+    });
+  });
+
+  if(navigator.canShare && navigator.share){
+    var probe=new File([""],"x.png",{type:"image/png"});
+    if(navigator.canShare({files:[probe]})) $("share").hidden=false;
+  }
+  $("share").addEventListener("click", function(){
+    makePng().then(function(blob){
+      if(!blob){ toast("圖片產生失敗，請再試一次"); return; }
+      var file=new File([blob], fileName(), {type:"image/png"});
+      return navigator.share({files:[file], title:"字體美編產生器"});
+    }).catch(function(err){
+      if(err && err.name!=="AbortError") toast("分享失敗，可改用下載圖片");
+    });
+  });
+
+  $("copy").addEventListener("click", function(){
+    var txt=decoratedLines().join("\n");
+    function done(){ toast("已複製文字（不含字型效果）"); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(function(){ fallback(); });
+    }else fallback();
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ toast("複製失敗，請長按文字手動複製"); }
+      ta.remove();
+    }
+  });
+
+  render();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+})();
+</script>
+</body>
+</html>
