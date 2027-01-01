@@ -144,7 +144,7 @@
           <option value="bpmfzihi">注音字嗨楷體 Bpmf Zihi Kai Std</option>
         </optgroup>
       </select>
-      <p class="hint">以上皆為 Google Fonts 上的開源字型（SIL OFL 1.1），可免費商用於海報、商品圖、影片與網站；不能單獨販售字型檔本身。日系字體若缺中文字，會自動以粉圓體補上。「育慈香香體」是依療癒胖胖圓體規格，用開源圓體加膨脹字效模擬的風格預設，不是獨立字型檔。</p>
+      <p class="hint">以上皆為 Google Fonts 上的開源字型（SIL OFL 1.1），可免費商用於海報、商品圖、影片與網站；不能單獨販售字型檔本身。日系字體若缺中文字，會自動以粉圓體補上。「育慈香香體」是用開源手寫楷體加膨脹字效與逐字微傾斜，模擬真人手寫感的風格預設，不是獨立字型檔。</p>
     </div>
     <div class="field">
       <label for="deco">裝飾符號</label>
@@ -204,10 +204,10 @@
     <div class="actions" style="margin-top:14px">
       <button type="button" class="btn btn-primary" id="download">下載圖片（PNG）</button>
       <button type="button" class="btn btn-ghost" id="share" hidden>分享圖片</button>
-      <button type="button" class="btn btn-ghost" id="copyImage">複製圖片（含字效）</button>
+      <button type="button" class="btn btn-ghost" id="copyImage">複製圖片（字效・透明背景）</button>
       <button type="button" class="btn btn-ghost" id="copy">複製純文字（無字效）</button>
     </div>
-    <p class="hint">Instagram、LINE 等 App 貼上純文字時只會顯示一般字體，字效無法跟著文字一起貼上。要保留美編效果，請用「分享圖片」或「下載圖片」把圖片存到照片，再到 Instagram 發文／限時動態選這張圖片；「複製圖片」可在支援貼上圖片的 App 直接貼上。「複製純文字」只複製文字和裝飾符號，沒有字效。</p>
+    <p class="hint">Instagram、LINE 等 App 貼上純文字時只會顯示一般字體，字效無法跟著文字一起貼上。要保留美編效果，請用「分享圖片」或「下載圖片」把圖片存到照片，再到 Instagram 發文／限時動態選這張圖片；「複製圖片」複製的是透明背景圖片，可在支援貼上圖片的 App 直接貼上疊圖。「複製純文字」只複製文字和裝飾符號，沒有字效。</p>
   </section>
 
   <footer>字體來源：Google Fonts 開源字型（SIL OFL 1.1，可免費商用，不能單獨販售字型檔）</footer>
@@ -219,8 +219,8 @@
   "use strict";
   // 皆為 Google Fonts 開源字型（SIL OFL 1.1，可免費商用）；選到才載入，避免一次載入全部拖慢頁面
   var FONTS = {
-    // 育慈香香體：依風格規格（中粗至特粗、圓角、字面略寬、療癒胖胖圓體）以開源昭源圓體特粗＋膨脹描邊模擬，非獨立字型檔
-    yuchi:       {name:"Chiron GoRound TC", weight:900, css:"Chiron+GoRound+TC:wght@400..900"},
+    // 育慈香香體：以開源手寫楷體芫荽為基底＋膨脹描邊＋逐字微傾斜/高低差，模擬真人手寫的胖胖圓體感，非獨立字型檔
+    yuchi:       {name:"Iansui", weight:400, css:"Iansui"},
     huninn:      {name:"Huninn", weight:400},
     goround:     {name:"Chiron GoRound TC", weight:700, css:"Chiron+GoRound+TC:wght@400..900"},
     zenmaru:     {name:"Zen Maru Gothic", weight:900, css:"Zen+Maru+Gothic:wght@700;900"},
@@ -339,7 +339,7 @@
     return {lines:lines, strokeW:strokeW, lineH:lineH, w:w, h:h, padY:padY};
   }
 
-  function paint(cv, scale){
+  function paint(cv, scale, forceTransparent){
     var ctx=cv.getContext("2d");
     var m=draw(ctx, scale);
     cv.width=m.w; cv.height=m.h;
@@ -349,15 +349,12 @@
     ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.lineJoin="round"; ctx.lineCap="round"; ctx.miterLimit=2;
 
-    if(state.bg!=="transparent"){
+    if(!forceTransparent && state.bg!=="transparent"){
       ctx.fillStyle = state.bg==="white" ? "#ffffff" : "#fff7ed";
       ctx.fillRect(0,0,m.w,m.h);
     }
 
-    m.lines.forEach(function(line,i){
-      if(!line) return;
-      var x=m.w/2;
-      var y=m.padY + m.lineH*i + (BASE*scale)/2 - BASE*0.06*scale;
+    function drawStyled(txt,x,y){
       ctx.save();
       if(state.style==="shadow"){
         ctx.shadowColor="rgba(63,45,32,.35)";
@@ -367,17 +364,17 @@
       }
       if(state.style==="puffy" && m.strokeW>0){
         ctx.strokeStyle=state.color; ctx.lineWidth=m.strokeW;
-        ctx.strokeText(line,x,y);
+        ctx.strokeText(txt,x,y);
       }else if(state.style==="sticker"){
         ctx.strokeStyle="#ffffff";
         ctx.lineWidth=Math.max(m.strokeW, BASE*0.10*scale);
-        ctx.strokeText(line,x,y);
+        ctx.strokeText(txt,x,y);
         ctx.strokeStyle="rgba(63,45,32,.16)";
         ctx.lineWidth=Math.max(2*scale, BASE*0.012*scale);
-        ctx.strokeText(line,x,y);
+        ctx.strokeText(txt,x,y);
       }else if(state.style==="gradient" && m.strokeW>0){
         ctx.strokeStyle="#ffffff"; ctx.lineWidth=m.strokeW*0.8;
-        ctx.strokeText(line,x,y);
+        ctx.strokeText(txt,x,y);
       }
       if(state.style==="gradient"){
         var g=ctx.createLinearGradient(0,y-BASE*scale/2,0,y+BASE*scale/2);
@@ -386,8 +383,35 @@
       }else{
         ctx.fillStyle=state.color;
       }
-      ctx.fillText(line,x,y);
+      ctx.fillText(txt,x,y);
       ctx.restore();
+    }
+    // 手寫感：育慈香香體逐字微傾斜、上下浮動、大小略有差異（固定種子，同一字每次位置相同）
+    function jitter(seed){
+      var v=Math.sin(seed*127.1+311.7)*43758.5453;
+      return v-Math.floor(v);
+    }
+    m.lines.forEach(function(line,i){
+      if(!line) return;
+      var y=m.padY + m.lineH*i + (BASE*scale)/2 - BASE*0.06*scale;
+      if(fontEl.value!=="yuchi"){ drawStyled(line,m.w/2,y); return; }
+      var chars=Array.from(line);
+      var spacing=Number(spacingEl.value)*scale;
+      var widths=chars.map(function(c){ return ctx.measureText(c).width+spacing; });
+      var total=widths.reduce(function(a,b){ return a+b; },0)-spacing;
+      var cx=m.w/2-total/2;
+      chars.forEach(function(c,j){
+        var seed=c.codePointAt(0)*7+j*131+i*17;
+        var rot=(jitter(seed)-0.5)*0.07;
+        var dy=(jitter(seed+1)-0.5)*BASE*0.07*scale;
+        var sc=0.95+jitter(seed+2)*0.10;
+        ctx.save();
+        ctx.translate(cx+widths[j]/2-spacing/2, y+dy);
+        ctx.rotate(rot); ctx.scale(sc,sc);
+        drawStyled(c,0,0);
+        ctx.restore();
+        cx+=widths[j];
+      });
     });
     return cv;
   }
@@ -434,10 +458,10 @@
     }).catch(function(){});
   }
 
-  function makePng(){
+  function makePng(forceTransparent){
     return ensureFonts().then(function(){
       var off=document.createElement("canvas");
-      paint(off, 3);   // 下載放大 3 倍，約 600px 字級
+      paint(off, 3, forceTransparent);   // 下載放大 3 倍，約 600px 字級
       return new Promise(function(resolve){ off.toBlob(resolve,"image/png"); });
     });
   }
@@ -477,10 +501,10 @@
     if(!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)){
       toast("此瀏覽器不支援複製圖片，請用分享或下載圖片"); return;
     }
-    makePng().then(function(blob){
+    makePng(true).then(function(blob){
       if(!blob){ toast("圖片產生失敗，請再試一次"); return; }
       return navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
-    }).then(function(){ toast("已複製圖片（含字效）"); })
+    }).then(function(){ toast("已複製透明背景圖片（含字效）"); })
     .catch(function(){ toast("複製圖片失敗，請用分享或下載圖片"); });
   });
 
